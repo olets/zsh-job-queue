@@ -37,10 +37,18 @@ function _job_queue:init"${1:-}"() { # this quotation mark to fix syntax highlig
   typeset -gi JOB_QUEUE_TIMEOUT_AGE_SECONDS=${JOB_QUEUE_TIMEOUT_AGE_SECONDS:-30}
 
   # The directory temp files are stored in
-  typeset -g JOB_QUEUE_TMPDIR=${${JOB_QUEUE_TMPDIR:+${${JOB_QUEUE_TMPDIR}%/}/user/$UID}:-${${XDG_RUNTIME_DIR%/}:-${${TMPDIR:-/tmp}%/}/user/$UID}}/zsh-job-queue
+  if [[ -n "${JOB_QUEUE_TMPDIR}" ]]; then
+    typeset -g JOB_QUEUE_TMPDIR=${${JOB_QUEUE_TMPDIR}%/}/zsh-job-queue-${UID}
+  elif [[ -n "${XDG_RUNTIME_DIR}" ]]; then
+    typeset -g JOB_QUEUE_TMPDIR=${${XDG_RUNTIME_DIR}%/}/zsh-job-queue
+  elif [[ -n "${TMPDIR}" ]]; then
+    typeset -g JOB_QUEUE_TMPDIR=${${TMPDIR}%/}/zsh-job-queue-${UID}
+  else
+    typeset -g JOB_QUEUE_TMPDIR=/tmp/zsh-job-queue-${UID}
+  fi
 
   # Will be deprecated and eventually removed
-  typeset -g JOB_QUEUE_PRIVILEGED_TEMPDIR=${${JOB_QUEUE_PRIVILEGED_TEMPDIR:+${JOB_QUEUE_PRIVILEGED_TEMPDIR%/}/user/$UID/zsh-job-queue}:-$JOB_QUEUE_TMPDIR}
+  typeset -g JOB_QUEUE_PRIVILEGED_TEMPDIR=${${JOB_QUEUE_PRIVILEGED_TEMPDIR:+${JOB_QUEUE_PRIVILEGED_TEMPDIR%/}/zsh-job-queue-${UID}}:-$JOB_QUEUE_TMPDIR}
 
   typeset -g _job_queue_tmpdir=$JOB_QUEUE_TMPDIR
 
