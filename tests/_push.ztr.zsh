@@ -2,6 +2,7 @@
 
 main() {
   emulate -LR zsh
+  setopt no_monitor
 
   local id job_file timeout_output timeout_output_file unwritable_abandoned \
     waiter_output waiter_reply_file
