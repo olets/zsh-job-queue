@@ -21,6 +21,7 @@ main() {
 
   local \
     cmd \
+    f \
     job_queue_dir \
     job_queue_debug_saved \
     job_queue_privileged_tmpdir_saved \

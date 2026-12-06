@@ -7,7 +7,7 @@ main() {
   local id job_file timeout_output timeout_output_file unwritable_abandoned \
     waiter_output waiter_reply_file
   local -a remaining
-  local -i entered overlaps stuck_waiter_pid stuck_waiter_running waiter_pid \
+  local -i entered i overlaps stuck_waiter_pid stuck_waiter_running waiter_pid \
     waiter_running
 
   # Runs $1 concurrent shells which each take a turn in the queue, log entering
