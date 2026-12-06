@@ -97,7 +97,7 @@ main() {
 
   # A job stamped in the past, as if its shell was killed without popping
   'command' 'mkdir' -p $test_tmpdir/$test_scope
-  'builtin' 'print' -r -- "$test_description\n$test_url" \
+  'builtin' 'print' -rl -- $test_description $test_url \
     > $test_tmpdir/$test_scope/$(( EPOCHREALTIME - 600 ))--abandoned
   JOB_QUEUE_TIMEOUT_AGE_SECONDS=$test_timeout
   timeout_output_file=$test_tmpdir/timeout.out
@@ -109,7 +109,7 @@ main() {
   JOB_QUEUE_TIMEOUT_AGE_SECONDS=30
 
   ztr test '[[ $timeout_output == *"has timed out"* ]] \
-      && [[ $timeout_output == *$test_url* ]]' \
+      && [[ $timeout_output == *"report it at $test_url"* ]]' \
     "Reports a timed out job ahead of it in the queue"
 
   remaining=( $test_tmpdir/$test_scope/*(N) )
