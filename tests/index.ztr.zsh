@@ -24,7 +24,6 @@ main() {
     f \
     job_queue_dir \
     job_queue_debug_saved \
-    job_queue_privileged_tmpdir_saved \
     job_queue_timeout_saved \
     job_queue_tmpdir_saved \
     test_description \
@@ -32,7 +31,6 @@ main() {
     test_scope \
     test_scope_2 \
     test_timeout \
-    test_tmpdir \
     test_url
 
   ztr_path=${ztr_path:-$ZTR_PATH}
@@ -52,23 +50,15 @@ main() {
 
   test_dir=$job_queue_dir/tests
 
-  if [[ ${(%):-%#} == '#' ]]; then
-    test_tmpdir=${${TMPDIR:-/tmp}%/}/zsh-job-queue-privileged-users-tests
-  else
-    test_tmpdir=${${TMPDIR:-/tmp}%/}/zsh-job-queue-tests
-  fi
-
   # Save user configuration
   job_queue_debug_saved=$JOB_QUEUE_DEBUG
-  job_queue_privileged_tmpdir_saved=$JOB_QUEUE_PRIVILEGED_TEMPDIR
   job_queue_timeout_saved=$JOB_QUEUE_TIMEOUT_AGE_SECONDS
   job_queue_tmpdir_saved=$JOB_QUEUE_TMPDIR
 
   # Configure. The tmpdir is read when the plugin is sourced, so set it first
   JOB_QUEUE_DEBUG=0
   JOB_QUEUE_TIMEOUT_AGE_SECONDS=30
-  JOB_QUEUE_TMPDIR=$test_tmpdir
-  unset JOB_QUEUE_PRIVILEGED_TEMPDIR
+  JOB_QUEUE_TMPDIR=${${TMPDIR:-/tmp}%/}
 
   # Set up data
   test_description="zsh-job-queue test job"
@@ -96,8 +86,8 @@ main() {
     done
   fi
 
-  # Remove artifacts
-  'command' 'rm' -rf $test_tmpdir
+  # Remove artifacts if possible
+  'command' 'rm' -rf $JOB_QUEUE_TMPDIR &>/dev/null
 
   # Reset
   JOB_QUEUE_DEBUG=$job_queue_debug_saved

@@ -42,15 +42,7 @@ function _job_queue:init"${1:-}"() { # this quotation mark to fix syntax highlig
   typeset -gi JOB_QUEUE_TIMEOUT_AGE_SECONDS=${JOB_QUEUE_TIMEOUT_AGE_SECONDS:-30}
 
   # Temp dir
-  typeset -g JOB_QUEUE_TMPDIR=${${JOB_QUEUE_TMPDIR:-${${TMPDIR:-/tmp}%/}/zsh-job-queue}%/}/
-  typeset -g JOB_QUEUE_PRIVILEGED_TEMPDIR=${${JOB_QUEUE_PRIVILEGED_TEMPDIR:-${JOB_QUEUE_TMPDIR:-${${TMPDIR:-/tmp}%/}/zsh-job-queue-privileged-users}}%/}/
-
-  typeset -g _job_queue_tmpdir=$JOB_QUEUE_TMPDIR
-
-  # Temp dir for privileged users
-  if [[ ${(%):-%#} == '#' ]]; then
-    _job_queue_tmpdir=$JOB_QUEUE_PRIVILEGED_TEMPDIR
-  fi
+  typeset -g _job_queue_tmpdir=${${JOB_QUEUE_TMPDIR:-${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}}}%/}/zsh-job-queue-${EUID}
 }
 
 function job-queue"${1:-}"() { # this quotation mark to fix syntax highlighting "
@@ -72,7 +64,7 @@ function job-queue"${1:-}"() { # this quotation mark to fix syntax highlighting 
       local scope
       scope=$1
 
-      zf_rm -rf $_job_queue_tmpdir${scope}
+      zf_rm -rf $_job_queue_tmpdir/${scope}
     }
 
     # gets unfunction'd
@@ -105,7 +97,7 @@ function job-queue"${1:-}"() { # this quotation mark to fix syntax highlighting 
       scope=$1
       job_id=$2
 
-      zf_rm -f $_job_queue_tmpdir${scope}/$job_id &>/dev/null
+      zf_rm -f $_job_queue_tmpdir/${scope}/$job_id &>/dev/null
     }
 
     # _job_queue:push
@@ -140,12 +132,12 @@ function job-queue"${1:-}"() { # this quotation mark to fix syntax highlighting 
         function _job_queue:push:add_job() {
           _job_queue:debugger
 
-          if ! [[ -d $_job_queue_tmpdir${scope} ]]; then
-            zf_mkdir -p $_job_queue_tmpdir${scope}
+          if ! [[ -d $_job_queue_tmpdir/${scope} ]]; then
+            zf_mkdir -p $_job_queue_tmpdir/${scope}
           fi
 
-          'builtin' 'echo' $job_description > $_job_queue_tmpdir${scope}/$job_id
-          'builtin' 'echo' $support_ticket_url >> $_job_queue_tmpdir${scope}/$job_id
+          'builtin' 'echo' $job_description > $_job_queue_tmpdir/${scope}/$job_id
+          'builtin' 'echo' $support_ticket_url >> $_job_queue_tmpdir/${scope}/$job_id
         }
 
         # gets unfunction'd
@@ -155,7 +147,7 @@ function job-queue"${1:-}"() { # this quotation mark to fix syntax highlighting 
           # oldest first; empty if none
           # NB must be an array assignment: scalar assignments do not glob
           local -a front
-          front=( $_job_queue_tmpdir${scope}/*(Om[1]N:t) )
+          front=( $_job_queue_tmpdir/${scope}/*(Om[1]N:t) )
           REPLY=$front[1]
         }
 
@@ -168,7 +160,7 @@ function job-queue"${1:-}"() { # this quotation mark to fix syntax highlighting 
           local msg_description
           local msg_url
 
-          front_of_queue_job_path=$_job_queue_tmpdir${scope}/$front_of_queue_job_id
+          front_of_queue_job_path=$_job_queue_tmpdir/${scope}/$front_of_queue_job_id
 
           msg_data=( ${(f)"$(<$front_of_queue_job_path)"} ) # this quotation mark to improve syntax highlighting "
           msg_description=$msg_data[1]

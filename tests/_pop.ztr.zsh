@@ -10,7 +10,7 @@ main() {
   job-queue push $test_scope
   id=$REPLY
   job-queue pop $test_scope $id
-  ztr test '[[ ! -f $test_tmpdir/$test_scope/$id ]]' \
+  ztr test '[[ ! -f $_job_queue_tmpdir/$test_scope/$id ]]' \
     "Removes the job from the scope's queue" \
     "Dependencies: push"
 
@@ -22,8 +22,8 @@ main() {
   # zf_rm, unlike rm, prompts whenever a file is unwritable rather than only on a
   # tty, and the call site discards output -- so without -f the prompt is invisible
   # and the job is left in the queue for every other shell to wait out.
-  'command' 'mkdir' -p $test_tmpdir/$test_scope
-  unwritable_job=$test_tmpdir/$test_scope/$EPOCHREALTIME--unwritable
+  'command' 'mkdir' -p $_job_queue_tmpdir/$test_scope
+  unwritable_job=$_job_queue_tmpdir/$test_scope/$EPOCHREALTIME--unwritable
   'builtin' 'print' -r -- unwritable > $unwritable_job
   'command' 'chmod' 0444 $unwritable_job
   job-queue pop $test_scope ${unwritable_job:t} < /dev/null

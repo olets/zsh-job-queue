@@ -19,9 +19,9 @@ main() {
 
     n=$1
     lock=$2
-    log=$test_tmpdir/contended.$RANDOM
+    log=$_job_queue_tmpdir/contended.$RANDOM
 
-    'command' 'mkdir' -p $test_tmpdir
+    'command' 'mkdir' -p $_job_queue_tmpdir
     'command' 'rm' -f $log
     'command' 'touch' $log
 
@@ -68,7 +68,7 @@ main() {
   ztr test '[[ -n $id ]]' \
     "Sets the job id in REPLY"
 
-  ztr test '[[ -f $test_tmpdir/$test_scope/$id ]]' \
+  ztr test '[[ -f $_job_queue_tmpdir/$test_scope/$id ]]' \
     "Adds the job to the scope's queue"
 
   # handle_timeout parses the timestamp back off the front of the id with %%-*
@@ -80,7 +80,7 @@ main() {
   REPLY=
   job-queue push $test_scope $test_description $test_url
   id=$REPLY
-  job_file=$test_tmpdir/$test_scope/$id
+  job_file=$_job_queue_tmpdir/$test_scope/$id
   ztr test '[[ ${${(f)"$(< $job_file)"}[1]} == $test_description ]] \
       && [[ ${${(f)"$(< $job_file)"}[2]} == $test_url ]]' \
     "Records the job description and support ticket url"
@@ -96,11 +96,11 @@ main() {
     "Negative control: the same check reports overlap when the queue is not used"
 
   # A job stamped in the past, as if its shell was killed without popping
-  'command' 'mkdir' -p $test_tmpdir/$test_scope
+  'command' 'mkdir' -p $_job_queue_tmpdir/$test_scope
   'builtin' 'print' -rl -- $test_description $test_url \
-    > $test_tmpdir/$test_scope/$(( EPOCHREALTIME - 600 ))--abandoned
+    > $_job_queue_tmpdir/$test_scope/$(( EPOCHREALTIME - 600 ))--abandoned
   JOB_QUEUE_TIMEOUT_AGE_SECONDS=$test_timeout
-  timeout_output_file=$test_tmpdir/timeout.out
+  timeout_output_file=$_job_queue_tmpdir/timeout.out
   REPLY=
   job-queue push $test_scope > $timeout_output_file 2>&1
   id=$REPLY
@@ -112,8 +112,8 @@ main() {
       && [[ $timeout_output == *"report it at $test_url"* ]]' \
     "Reports a timed out job ahead of it in the queue"
 
-  remaining=( $test_tmpdir/$test_scope/*(N) )
-  ztr test '(( ${#remaining} == 1 )) && [[ -f $test_tmpdir/$test_scope/$id ]]' \
+  remaining=( $_job_queue_tmpdir/$test_scope/*(N) )
+  ztr test '(( ${#remaining} == 1 )) && [[ -f $_job_queue_tmpdir/$test_scope/$id ]]' \
     "Drops the timed out job and takes its turn"
 
   job-queue pop $test_scope $id
@@ -122,8 +122,8 @@ main() {
   # Same, but the abandoned job is unwritable. Without -f, zf_rm cannot remove it
   # and the notice is reprinted forever instead of the queue draining, so give the
   # waiter a deadline rather than letting a regression hang the suite.
-  'command' 'mkdir' -p $test_tmpdir/$test_scope
-  unwritable_abandoned=$test_tmpdir/$test_scope/$(( EPOCHREALTIME - 600 ))--abandoned
+  'command' 'mkdir' -p $_job_queue_tmpdir/$test_scope
+  unwritable_abandoned=$_job_queue_tmpdir/$test_scope/$(( EPOCHREALTIME - 600 ))--abandoned
   'builtin' 'print' -r -- $test_description > $unwritable_abandoned
   'command' 'chmod' 0444 $unwritable_abandoned
   JOB_QUEUE_TIMEOUT_AGE_SECONDS=$test_timeout
@@ -146,15 +146,15 @@ main() {
   ztr test '(( ! stuck_waiter_running )) && [[ ! -f $unwritable_abandoned ]]' \
     "Removes an unwritable timed out job rather than waiting on a hidden prompt"
 
-  'command' 'chmod' -R 0755 $test_tmpdir/$test_scope 2>/dev/null
+  'command' 'chmod' -R 0755 $_job_queue_tmpdir/$test_scope 2>/dev/null
   job-queue clear $test_scope
 
   # Wait for a turn behind a job which is then cleared out from under us. The
   # timeout is long, so only the clear can release the waiter.
-  'command' 'mkdir' -p $test_tmpdir/$test_scope
-  'builtin' 'print' -r -- holder > $test_tmpdir/$test_scope/$EPOCHREALTIME--holder
-  waiter_output=$test_tmpdir/waiter.out
-  waiter_reply_file=$test_tmpdir/waiter.reply
+  'command' 'mkdir' -p $_job_queue_tmpdir/$test_scope
+  'builtin' 'print' -r -- holder > $_job_queue_tmpdir/$test_scope/$EPOCHREALTIME--holder
+  waiter_output=$_job_queue_tmpdir/waiter.out
+  waiter_reply_file=$_job_queue_tmpdir/waiter.reply
   'command' 'rm' -f $waiter_reply_file
   (
     . $job_queue_dir/zsh-job-queue.zsh ''
