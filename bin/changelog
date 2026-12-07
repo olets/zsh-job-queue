@@ -1,12 +1,15 @@
 #!/usr/bin/env zsh
 
 main() {
-  [[ -n $('builtin' 'command' -v conventional-changelog) ]] || {
-    printf "Requires conventional-changelog\nhttps://github.com/conventional-changelog/conventional-changelog\n"
+  emulate -LR zsh
+
+
+  [[ -n $('builtin' 'command' -v standard-changelog) ]] || {
+    printf "Requires standard-changelog\nhttps://github.com/conventional-changelog/conventional-changelog/tree/master/packages/standard-changelog\n"
     return 1
   }
 
-  'builtin' 'command' conventional-changelog -i CHANGELOG.md -s -p angular
+  'builtin' 'command' standard-changelog
 }
 
 main
