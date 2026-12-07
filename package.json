@@ -1,6 +1,6 @@
 {
   "name": "zsh-job-queue-docs",
-  "version": "2.1.0",
+  "version": "3.1.0",
   "description": "Documentation for zsh-job-queue",
   "packageManager": "bun@1.1.25",
   "scripts": {

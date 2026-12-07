@@ -1,3 +1,16 @@
+# [3.1.0](https://github.com/olets/zsh-job-queue/compare/v3.0.0...v3.1.0) (2026-12-06)
+
+### Features
+
+* **tmpdir:** user-specific dirs [[#5](https://github.com/olets/zsh-job-queue/issues/5). see zsh-abbr/pull/223] ([8f5c0d7](https://github.com/olets/zsh-job-queue/commit/8f5c0d722d2336571a3a31cef0b8a778db9ed2ec))
+
+* **docs site:** support umami analytics ([68f2238](https://github.com/olets/zsh-job-queue/commit/68f223821c7a78b8d8ac1c0d6cafee81c3bd7a29), [b165709](https://github.com/olets/zsh-job-queue/commit/b1657094313d598434e38f9ef6e2d10107f58c45))
+
+
+### Performance Improvements
+
+* Mostly fork free! Faster, and less opinionated about the environment. Thanks to [@questionmarkexclamationpoint](https://github.com/questionmarkexclamationpoint) and [@z0rc](https://github.com/z0rc) ([pr #11](https://github.com/olets/zsh-job-queue/pull/11), [b165709..214f110](https://github.com/olets/zsh-job-queue/compare/b165709..214f110))
+
 # [3.0.0](https://github.com/olets/zsh-job-queue/compare/v2.1.0...v3.0.0) (2025-08-19)
 
 ### Features
